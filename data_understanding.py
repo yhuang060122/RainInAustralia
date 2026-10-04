@@ -6,8 +6,8 @@ def render_data_understanding(df: pd.DataFrame):
     st.header("1. Data Understanding")
     st.markdown(
         """
-        - **Target Variable:** `RainTomorrow` (binary: Yes/No)[cite: 1]
-        - **Data Source:** Daily meteorological observations compiled across Australian monitoring stations[cite: 1]
+        - **Target Variable:** `RainTomorrow` (binary: Yes/No)
+        - **Data Source:** Daily meteorological observations compiled across Australian monitoring stations
         """
     )
 

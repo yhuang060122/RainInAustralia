@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import plotly.express as px
 
+
 def render_eda(df: pd.DataFrame):
     st.header("2. Exploratory Data Analysis (EDA)")
 
@@ -12,7 +13,8 @@ def render_eda(df: pd.DataFrame):
 
     with tab1:
         fig_target = px.pie(
-            df, names="RainTomorrow", title="Target Class Balance (RainTomorrow)",
+            df.dropna(subset=["RainTomorrow"]), names="RainTomorrow",
+            title="Target Class Balance (RainTomorrow)",
             color_discrete_sequence=px.colors.qualitative.Set2
         )
         st.plotly_chart(fig_target, width='stretch')
@@ -67,8 +69,23 @@ def render_eda(df: pd.DataFrame):
                     st.plotly_chart(fig_dist, width='stretch')
 
     with tab3:
-        corr_matrix = df.select_dtypes(include=[np.number]).corr()
+        st.markdown("`RainTomorrow` encoded as 0/1 (`Yes` → 1) and included in the correlation analysis.")
+        corr_df = df.copy()
+        corr_df["RainTomorrow"] = (corr_df["RainTomorrow"] == "Yes").astype(int)
+
+        corr_matrix = corr_df.select_dtypes(include=[np.number]).corr()
         fig, ax = plt.subplots(figsize=(10, 6))
         sns.heatmap(corr_matrix, cmap="coolwarm", annot=False, ax=ax)
         st.pyplot(fig)
         plt.close(fig)
+
+        st.markdown("**Correlation ranking with `RainTomorrow` (red = positive, blue = negative):**")
+        target_corr = corr_matrix["RainTomorrow"].drop("RainTomorrow").sort_values()
+        fig2, ax2 = plt.subplots(figsize=(7, max(3.2, len(target_corr) * 0.32)))
+        ax2.barh(target_corr.index, target_corr.values,
+                 color=["#EA6668" if v > 0 else "#9BBBF4" for v in target_corr.values])
+        ax2.axvline(0, color="#1A1B1C", lw=0.8)
+        ax2.set_xlabel("Pearson Correlation with RainTomorrow")
+        ax2.set_title("Feature Correlation with RainTomorrow")
+        st.pyplot(fig2)
+        plt.close(fig2)
